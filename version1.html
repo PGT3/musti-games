@@ -1,0 +1,51 @@
+<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Musti Run – Lahmacun Edition</title></head><body>
+<div style="background:#242036;padding:12px;border-radius:16px;color:#fff;font-family:monospace;text-align:center;max-width:650px;margin:auto">
+<div style="font-size:20px;font-weight:900;letter-spacing:3px;color:#ffdc79;margin:6px 0 12px">MUSTI RUN</div>
+<canvas id="game" width="256" height="128" style="width:100%;image-rendering:pixelated;border-radius:5px;display:block;touch-action:none"></canvas>
+<button id="jump" style="margin:15px auto 5px;width:90%;padding:17px;border:0;border-bottom:5px solid #8e2638;border-radius:12px;background:#d84653;color:white;font:bold 20px monospace;touch-action:manipulation">PLAY / JUMP</button>
+<div style="font-size:11px;color:#b9b3cf;margin:8px">Antippen zum Springen · Leertaste am PC</div>
+</div>
+<script>
+const c=document.getElementById('game'),g=c.getContext('2d');
+let mode='title',t=0,age=0,y=0,v=0,speed=76,score=0,best=0,obs=[],next=0,last=performance.now();
+function r(x,y,w,h,col){g.fillStyle=col;g.fillRect(Math.round(x),Math.round(y),w,h)}
+function txt(s,x,y,size=9,col='#fff'){g.font='bold '+size+'px monospace';g.fillStyle=col;g.fillText(s,x,y)}
+function mid(s,y,size,col){g.font='bold '+size+'px monospace';txt(s,(256-g.measureText(s).width)/2,y,size,col)}
+function musti(x,y,a){
+let k=Math.floor(a*10)%2;
+r(x+8,y,28,4,'#542c45');r(x+4,y+4,36,8,'#542c45');r(x,y+12,44,26,'#542c45');
+r(x+5,y+7,34,27,'#b95765');r(x+9,y+3,26,6,'#dc7a77');r(x+4,y+15,9,16,'#d96f70');r(x+8,y+30,32,12,'#923c51');
+r(x+10,y+11,9,10,'#fff5d8');r(x+26,y+11,9,10,'#fff5d8');r(x+15,y+14,4,6,'#231d30');r(x+31,y+14,4,6,'#231d30');
+r(x+19,y+23,25,k?12:9,'#301b2c');r(x+22,y+23,5,4,'#fff4cf');r(x+33,y+23,5,4,'#fff4cf');r(x+26,y+30,13,4,'#e76878');
+r(x+3,y+38,12,8+(k?3:0),'#542c45');r(x+27,y+38,12,11-(k?3:0),'#542c45');
+r(x+2,y+44+(k?3:0),16,4,'#38243d');r(x+26,y+47-(k?3:0),16,4,'#38243d');
+}
+function lahmacun(x,y,a){
+let t=Math.floor(a*60),s=Math.floor(t/7)%2?3:-3;y+=Math.floor(t/8)%2;
+for(let j=0;j<25;j++)for(let i=0;i<32;i++){let d=((i-15.5)/15.5)**2+((j-12)/12)**2;if(d>1)continue;let n=(i*17+j*31+i*j*7)%23;let col=d>.83?'#75432c':d>.65?(n<5?'#b66b38':'#f3bf72'):(n<5?'#568a43':n<10?'#a94330':n<15?'#e18a4d':'#c26739');r(x+i,y+j,1,1,col)}
+r(x+19,y+8,4,6,'#fff2d5');r(x+26,y+8,4,6,'#fff2d5');r(x+21,y+10,2,3,'#302238');r(x+28,y+10,2,3,'#302238');r(x+24,y+17,4,3,'#592d30');r(x+24,y+17,3,1,'#fff2d5');r(x+9,y+23,3,9,'#75432c');r(x+9+s,y+31,7,3,'#f3bf72');r(x+21,y+23,3,9,'#75432c');r(x+21-s,y+31,7,3,'#f3bf72');r(x-5,y+15,6,2,'#f3bf72');r(x+31,y+16,5,2,'#f3bf72');
+}
+function bg(){
+r(0,0,256,128,'#f8c58f');r(0,36,256,70,'#f4a783');r(194,18,24,24,'#ffe9a7');
+for(let i=0;i<5;i++){let x=((i*70-t*9)%350+350)%350-35;r(x,24,30,7,'#ffead2');r(x+8,18,16,6,'#ffead2')}
+for(let i=0;i<7;i++){let x=((i*48-t*16)%336+336)%336-48;r(x,76,48,30,'#bd8292');r(x+9,66,29,40,'#bd8292');r(x+18,59,12,47,'#bd8292')}
+r(0,106,256,22,'#81503d');r(0,104,256,4,'#e5ad68');r(0,108,256,3,'#b77b4c');
+for(let i=0;i<18;i++)r(((i*19-t*speed)%342+342)%342,116+i%3*4,7,2,'#a16a49')
+}
+function start(){mode='play';t=age=y=v=score=0;speed=76;obs=[{x:245,h:18}];next=2.3}
+function action(){if(mode==='title'||mode==='over')start();else if(mode==='play'&&y===0&&v===0)v=Math.sqrt(2*400*46)}
+document.getElementById('jump').addEventListener('pointerdown',e=>{e.preventDefault();action()});c.addEventListener('pointerdown',e=>{e.preventDefault();action()});window.addEventListener('keydown',e=>{if(e.code==='Space'){e.preventDefault();if(!e.repeat)action()}});
+function frame(now){
+let dt=Math.min(.04,(now-last)/1000);last=now;age+=dt;
+if(mode==='play'){t+=dt;score=Math.floor(t*10);speed=Math.min(166,76+t*1.3);if(v||y){y+=v*dt;v-=400*dt;if(y<=0)y=v=0}next-=dt;if(next<=0){obs.push({x:270,h:16+Math.floor(Math.random()*13)});next=(96+Math.random()*70)/speed}obs.forEach(o=>o.x-=speed*dt);obs=obs.filter(o=>o.x>-25);for(let o of obs)if(o.x<96&&o.x+13>70&&y<o.h-4){mode='eat';age=0;best=Math.max(score,best);break}}
+bg();
+if(mode==='title'){r(12,9,232,34,'#442d46');mid('MUSTI RUN',25,20,'#ffda80');mid('DOYMAK BILMEYEN MUSTI',37,8,'#fff1d2');musti(48,53,age);lahmacun(165,69,age);mid('ACIKTIM!',55,9,'#793849');if(Math.floor(age*2)%2===0)mid('PRESS PLAY',121,10,'#fff5d8')}
+else if(mode==='play'||mode==='eat'){
+txt('SCORE '+String(score).padStart(4,'0'),7,12,9,'#492d40');txt('ACLIK: 100%',184,12,9,'#8e3047');
+for(let o of obs){r(o.x+3,104-o.h,10,o.h,'#315d48');r(o.x+5,104-o.h,5,o.h,'#75a45b');r(o.x,110-o.h,5,9,'#44794e');r(o.x+12,107-o.h,5,10,'#44794e')}
+if(mode==='play'){musti(10,53,t);lahmacun(67,69-y,t);if(t%2.6<1.2){r(3,36,57,12,'#fff3d4');txt('ACIKTIM!',7,45,9,'#72354a')}}
+else{musti(10+Math.min(56,age*140),53,age*2);if(age<.4)lahmacun(67,69-y,age);mid('HAM HAM!',38,18,'#8e3047');if(age>1.5){mode='over';age=0}}
+}else{r(16,7,224,91,'#442d46');mid('SENI DE YEDIM!',24,15,'#ffda80');musti(106,29,age);mid('HALA ACIM...',91,11,'#ffd3b4');mid('SCORE: '+score+'   BEST: '+best,119,10,'#fff5d8')}
+requestAnimationFrame(frame)}
+requestAnimationFrame(frame);
+</script><div style="text-align:center;margin:18px"><a href="index.html" style="font: bold 16px monospace;color:#50334d">← HAUPTMENÜ</a></div></body></html>
